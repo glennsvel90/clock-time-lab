@@ -11,9 +11,13 @@ An interactive clock that helps young students read time and work out how much t
 - **Read the clock.** Drag the red hour hand or the blue minute hand, or type a time. The explanation changes as the clock moves.
 - **Solve time problems.** Find the end time, the start time, or how long something took. Each answer comes with steps, a number line, other ways to think about it, and common mistakes to avoid.
 - **Watch the time pass.** Play an animation that moves the clock from one time to the other.
-- **Practice.** Solve random word problems by typing the hour and minutes. The app checks the answer by itself. A right answer gets a "Hooray!" celebration. A wrong answer gets a red X and a step-by-step explanation.
+- **Practice.** Type the hour and minutes, and the app checks the answer by itself. A right answer gets a "Hooray!" celebration. A wrong answer gets a red X and a step-by-step explanation. There are two parts:
+  1. **Read the clock.** What time is it? Three right answers open the next part.
+  2. **Story problems.** For example: Maya puts bread in the oven at the time on the clock. It bakes for 40 minutes. When is it done?
 
-![A practice problem answered correctly, with the word Hooray and falling confetti](images/practice.png)
+![Part 1: a clock reading question answered correctly, with two of three stars earned](images/read-the-clock.png)
+
+![Part 2: a story problem answered correctly, with the word Hooray and falling confetti](images/practice.png)
 
 It works on phones and laptops, supports light and dark mode, and the clock hands can be moved with the arrow keys.
 

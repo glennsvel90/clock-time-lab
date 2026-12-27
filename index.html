@@ -132,6 +132,12 @@ ol.steps h3{margin:8px 0 4px}
 .warn{border-color:var(--red)}
 .prac{background:var(--soft)}
 .pgrid{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start;margin-top:22px;background:var(--bg);border-radius:24px;padding:clamp(16px,3vw,32px);border:2px solid var(--line)}
+.part{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:2px solid var(--line)}
+.stars{display:flex;gap:6px}
+.stars svg{width:34px;height:34px;fill:transparent;stroke:var(--mute);stroke-width:1.6;stroke-linejoin:round}
+.stars svg.on{fill:#ffd23f;stroke:var(--ink)}
+.stars svg.new{animation:pop .6s cubic-bezier(.3,1.8,.5,1) both}
+@keyframes pop{from{transform:scale(.2) rotate(-90deg)}}
 .q{font-size:19px;font-weight:700}
 .type{scroll-margin-top:16px;display:flex;flex-wrap:wrap;gap:14px 18px;align-items:center;margin-top:16px}
 .type .digital{align-items:flex-start;padding:10px 14px 8px;gap:6px}
@@ -156,7 +162,7 @@ ol.steps h3{margin:8px 0 4px}
 .why{margin:4px 0 18px}
 .why .answer{margin-top:16px}
 #party{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
-@media(prefers-reduced-motion:reduce){.hooray span,.xmark path{animation:none}}
+@media(prefers-reduced-motion:reduce){.hooray span,.xmark path,.stars svg.new{animation:none}}
 .fb{margin:14px 0;min-height:1.5em;font-weight:700}
 .fb.ok{color:var(--ok)}
 .fb.no{color:var(--bad)}
@@ -230,9 +236,10 @@ ol.steps h3{margin:8px 0 4px}
 
 <section class="band prac" id="practice">
   <div class="wrap">
-    <div class="head"><div><h2>Try one</h2><p class="lede">Read the clock. Add the time. Then type your answer. It checks by itself.</p></div><p class="score" id="score">0 right out of 0</p></div>
+    <div class="head"><div><h2>Try one</h2><p class="lede" id="how"></p></div><p class="score" id="score">0 right out of 0</p></div>
     <div class="pgrid">
-      <div class="mini"><svg class="clock" id="cp" viewBox="0 0 440 440" role="img" aria-label="Start time clock"></svg></div>
+      <div class="part"><h3 id="part"></h3><div class="stars" id="stars" role="img"></div></div>
+      <div class="mini"><svg class="clock" id="cp" viewBox="0 0 440 440" role="img" aria-label="Clock for this question"></svg></div>
       <div>
         <p class="q" id="q"></p>
         <div class="type" id="type">
@@ -468,16 +475,32 @@ $('go').addEventListener('click',()=>{
 
 const CX=[['Carmen starts cooking tamales at the time on the clock.','They cook for','When are they ready?'],['Leo starts a movie at the time on the clock.','It lasts','What time does it end?'],['A soccer game starts at the time on the clock.','It lasts','What time does it end?'],['Maya puts bread in the oven at the time on the clock.','It bakes for','When is it done?'],['A bus trip starts at the time on the clock.','It takes','What time does the bus get there?']];
 const ph=$('ph'),pm2=$('pm2'),fb=$('fb');
-let PQ=null,wait=0,party=0;const score=[0,0];
+/* Part 1 asks what time it is. NEED right answers open part 2, the story problems. */
+const NEED=3;
+let PQ=null,wait=0,party=0,got=0;const score=[0,0];
 const tell=(t,c)=>{fb.textContent=t;fb.className='fb'+(c?' '+c:'')};
+function stars(fresh){
+  $('stars').innerHTML=Array.from({length:NEED},(_,i)=>`<svg viewBox="0 0 24 24" class="${i<got?'on':''}${fresh&&i==got-1?' new':''}"><path d="M12 2.2l3 6.3 6.9.9-5 4.8 1.2 6.8L12 17.7 5.9 21l1.2-6.8-5-4.8 6.9-.9z"/></svg>`).join('');
+  $('stars').setAttribute('aria-label',`${got} of ${NEED} right`);
+}
 function newQ(){
-  const h=1+rnd(8),m=[10,20,25,30,35,40,45,50,55][rnd(9)];
-  let n;do{n=35+5*rnd(29)}while(n%60==0);
-  const s=h*60+m,c=CX[rnd(CX.length)];
+  const old=PQ;
   clearTimeout(wait);stopParty();
-  PQ={s,e:s+n,n,h,m,done:false};
-  setP(s);
-  $('q').textContent=`${c[0]} ${c[1]} ${n} minutes. ${c[2]}`;
+  if(got<NEED){
+    let h,m,s;do{h=1+rnd(12);m=5*rnd(12);s=h%12*60+m}while(old&&old.s==s);
+    PQ={part:1,s,e:s,n:0,h,m,done:false};
+    $('part').textContent='Part 1 of 2: Read the clock';
+    $('how').textContent=`Look at the clock. Type the time. It checks by itself. Get ${NEED} right to open the story problems.`;
+    $('q').textContent='What time is it?';
+  }else{
+    const h=1+rnd(8),m=[10,20,25,30,35,40,45,50,55][rnd(9)],s=h*60+m,c=CX[rnd(CX.length)];
+    let n;do{n=35+5*rnd(29)}while(n%60==0);
+    PQ={part:2,s,e:s+n,n,h,m,done:false};
+    $('part').textContent='Part 2 of 2: Story problems';
+    $('how').textContent='Read the clock. Add the time. Then type your answer. It checks by itself.';
+    $('q').textContent=`${c[0]} ${c[1]} ${n} minutes. ${c[2]}`;
+  }
+  stars();setP(PQ.s);$('next').textContent='New problem';
   for(const i of [ph,pm2]){i.value='';i.readOnly=false}
   $('type').className='type';$('check').hidden=false;
   $('res').innerHTML='';$('why').innerHTML='';$('why').hidden=true;$('show').hidden=true;tell('');
@@ -504,8 +527,12 @@ function celebrate(){
 }
 
 function explain(){
-  const {s,e,n,h,m}=PQ,nx=h%12+1;
-  const st=[['Read the clock',`The <span class="r">short red hand</span> passed the ${h} but has not reached the ${nx}. So the hour is <span class="r">${h}</span>. The <span class="b">long blue hand</span> points at the ${m/5}. ${m/5} × 5 = <span class="b">${m} minutes</span>. The clock shows <span class="tc">${fmt(s)}</span>.`],...solve({mode:'end',t:s,n}).st];
+  const {part,s,e,n,h,m}=PQ,nx=h%12+1,q=m/5;
+  const st=part==1?[
+    ['Look at the short red hand',m?`It passed the ${h} but has not reached the ${nx}. So the hour is <span class="r">${h}</span>.${m>=40?` It looks close to the ${nx}, but always use the number it already passed.`:''}`:`It points right at the ${h}. So the hour is <span class="r">${h}</span>.`],
+    ['Look at the long blue hand',m?`It points at the ${q}. Count by 5s: ${q} × 5 = <span class="b">${pl(m,'minute')}</span>.${m==5?' We write 5 minutes as :05.':''}`:`It points at the 12. That means <span class="b">0 minutes</span>. We write that as :00.`],
+    ['Put them together',`The hour goes first. Then the minutes. <span class="r">${h}</span> and <span class="b">${pad(m)}</span> make <span class="tc">${fmt(s)}</span>.`]
+  ]:[['Read the clock',`The <span class="r">short red hand</span> passed the ${h} but has not reached the ${nx}. So the hour is <span class="r">${h}</span>. The <span class="b">long blue hand</span> points at the ${m/5}. ${m/5} × 5 = <span class="b">${m} minutes</span>. The clock shows <span class="tc">${fmt(s)}</span>.`],...solve({mode:'end',t:s,n}).st];
   $('why').innerHTML='<ol class="steps">'+st.map(([a,b])=>`<li><div><h3>${a}</h3><p>${b}</p></div></li>`).join('')+`</ol><p class="answer">The answer is <span>${fmt(e)}</span></p>`;
   $('why').hidden=false;
 }
@@ -516,12 +543,18 @@ function check(){
   if(isNaN(a)){tell('Type the hour.');ph.focus();return}
   if(isNaN(b)){tell('Type the minutes.');pm2.focus();return}
   if(a<1||a>12){tell('The hour goes from 1 to 12. Try the hour again.');ph.focus();return}
-  const {s,e,n}=PQ,ok=a==hr12(e)&&b==e%60;
+  const {part,s,e,n}=PQ,ok=a==hr12(e)&&b==e%60;
   PQ.done=true;score[1]++;if(ok)score[0]++;
   pm2.value=pad(b);
   for(const i of [ph,pm2]){i.readOnly=true;i.blur()}
-  $('type').classList.add(ok?'right':'wrong');$('check').hidden=true;$('show').hidden=false;
-  if(ok){celebrate();tell(`That is right! ${fmt(s)} + ${dur(n)} = ${fmt(e)}.`,'ok')}
+  $('type').classList.add(ok?'right':'wrong');$('check').hidden=true;$('show').hidden=part==1;
+  if(ok&&part==1){
+    got++;stars(true);celebrate();
+    const left=NEED-got;
+    tell(`That is right! It is ${fmt(s)}. `+(left?`${left} more to go.`:`You got ${NEED} right! Now try the story problems.`),'ok');
+    if(!left)$('next').textContent='Go to Part 2';
+  }
+  else if(ok){celebrate();tell(`That is right! ${fmt(s)} + ${dur(n)} = ${fmt(e)}.`,'ok')}
   else{$('res').innerHTML='<svg class="xmark" viewBox="0 0 100 100"><path pathLength="100" d="M18 18L82 82"/><path pathLength="100" d="M82 18L18 82"/></svg>';tell('Not quite. Here is how to do it.','no');explain()}
   $('score').textContent=`${score[0]} right out of ${score[1]}`;
   if(!ok&&$('why').getBoundingClientRect().bottom>innerHeight)$('type').scrollIntoView({block:'start',behavior:'smooth'});else fb.scrollIntoView({block:'nearest',behavior:'smooth'});
@@ -531,11 +564,11 @@ function check(){
 function typed(el){
   clearTimeout(wait);if(!PQ||PQ.done)return;
   if(el===ph&&el.value.includes(':')){const p=el.value.split(':');el.value=p[0];if(p[1])pm2.value=p[1].replace(/\D/g,'').slice(0,2);pm2.focus()}
-  const d=el.value.replace(/\D/g,''),k=el===ph&&d[0]>'1'?1:2,more=el===ph?d.slice(k):'';
+  const d=el.value.replace(/\D/g,''),k=el===ph&&(d[0]>'1'||d[0]=='1'&&d[1]>'2')?1:2,more=el===ph?d.slice(k):'';
   el.value=d.slice(0,k);tell('');
-  /* Fast typing can put minute digits in the hour box, so move them over. */
+  /* Digits that cannot belong to the hour, like the 3 in 130, move to the minutes. */
   if(el===ph&&(more||!pm2.value&&d.length>=k)){if(pm2.value.length<2)pm2.value=(pm2.value+more).slice(0,2);pm2.focus();if(more)pm2.setSelectionRange(2,2)}
-  if(ph.value&&pm2.value.length==2)wait=setTimeout(check,el===ph&&ph.value=='1'?2500:1000);
+  if(ph.value&&pm2.value.length==2)wait=setTimeout(check,el===ph&&ph.value=='1'&&!more?2500:1000);
 }
 for(const i of [ph,pm2]){
   i.addEventListener('input',()=>typed(i));
