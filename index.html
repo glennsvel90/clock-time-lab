@@ -131,20 +131,38 @@ ol.steps h3{margin:8px 0 4px}
 .card ul{margin:0;padding-left:20px;display:grid;gap:10px}
 .warn{border-color:var(--red)}
 .prac{background:var(--soft)}
-.pgrid{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;margin-top:22px;background:var(--bg);border-radius:24px;padding:clamp(16px,3vw,32px);border:2px solid var(--line)}
+.pgrid{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start;margin-top:22px;background:var(--bg);border-radius:24px;padding:clamp(16px,3vw,32px);border:2px solid var(--line)}
 .q{font-size:19px;font-weight:700}
-.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
-.choices button{min-height:58px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font:600 26px Fredoka,sans-serif;cursor:pointer;display:flex;align-items:center;gap:14px;padding:0 16px}
-.choices b{font:800 16px Nunito,sans-serif;color:var(--mute)}
-.choices button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
-.choices button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
-.choices button:disabled{cursor:default}
+.type{scroll-margin-top:16px;display:flex;flex-wrap:wrap;gap:14px 18px;align-items:center;margin-top:16px}
+.type .digital{align-items:flex-start;padding:10px 14px 8px;gap:6px}
+.type label{display:grid;justify-items:center;gap:4px;font-weight:800;font-size:15px;color:var(--mute);cursor:text}
+.type .digital input{font-size:clamp(44px,6vw,58px);width:1.6em;background:var(--soft)}
+.type .colon{font-size:clamp(44px,6vw,58px);padding-top:4px}
+#ph{color:var(--red)}
+#pm2{color:var(--blue)}
+.type.right .digital{border-color:var(--ok)}
+.type.wrong .digital{border-color:var(--bad)}
+.res:not(:empty){margin-top:16px}
+.hooray{display:flex;flex-wrap:wrap;font:600 clamp(44px,8vw,72px)/1.1 Fredoka,sans-serif}
+.hooray span{animation:hop .6s cubic-bezier(.3,1.6,.5,1) both,wave .7s ease-in-out .7s 2}
+.hooray span:nth-child(odd){color:var(--red)}
+.hooray span:nth-child(even){color:var(--blue)}
+@keyframes hop{from{opacity:0;transform:translateY(40px) scale(.3) rotate(-20deg)}to{opacity:1;transform:none}}
+@keyframes wave{50%{transform:translateY(-14px)}}
+.xmark{margin-left:-10px;display:block;width:92px;height:92px}
+.xmark path{fill:none;stroke:var(--red);stroke-width:16;stroke-linecap:round;stroke-dasharray:100;animation:draw .28s ease-out both}
+.xmark path+path{animation-delay:.24s}
+@keyframes draw{from{stroke-dashoffset:100;opacity:0}1%{opacity:1}to{stroke-dashoffset:0;opacity:1}}
+.why{margin:4px 0 18px}
+.why .answer{margin-top:16px}
+#party{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+@media(prefers-reduced-motion:reduce){.hooray span,.xmark path{animation:none}}
 .fb{margin:14px 0;min-height:1.5em;font-weight:700}
 .fb.ok{color:var(--ok)}
 .fb.no{color:var(--bad)}
 .score{font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}
 @media(max-width:900px){.work{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:640px){.lab,.cards,.pgrid{grid-template-columns:minmax(0,1fr)}.pgrid .mini svg{max-width:210px}.choices button{font-size:22px}}
+@media(max-width:640px){.lab,.cards,.pgrid{grid-template-columns:minmax(0,1fr)}.pgrid .mini svg{max-width:210px}}
 @media(max-width:480px){.pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.arrow{grid-column:1/-1;grid-row:2}.arrow .ar{display:none}}
 </style>
 </head>
@@ -212,14 +230,23 @@ ol.steps h3{margin:8px 0 4px}
 
 <section class="band prac" id="practice">
   <div class="wrap">
-    <div class="head"><div><h2>Try one</h2><p class="lede">Read the clock first. Then add the time.</p></div><p class="score" id="score">0 right out of 0</p></div>
+    <div class="head"><div><h2>Try one</h2><p class="lede">Read the clock. Add the time. Then type your answer. It checks by itself.</p></div><p class="score" id="score">0 right out of 0</p></div>
     <div class="pgrid">
       <div class="mini"><svg class="clock" id="cp" viewBox="0 0 440 440" role="img" aria-label="Start time clock"></svg></div>
       <div>
         <p class="q" id="q"></p>
-        <div class="choices" id="ch"></div>
+        <div class="type" id="type">
+          <div class="digital" role="group" aria-label="Type your answer">
+            <label><input id="ph" type="text" inputmode="numeric" autocomplete="off" aria-label="Hour of your answer"><span aria-hidden="true">hour</span></label>
+            <span class="colon" aria-hidden="true">:</span>
+            <label><input id="pm2" type="text" inputmode="numeric" autocomplete="off" aria-label="Minutes of your answer"><span aria-hidden="true">minutes</span></label>
+          </div>
+          <button class="btn" id="check" type="button">Check</button>
+        </div>
+        <div class="res" id="res" aria-hidden="true"></div>
         <p class="fb" id="fb" aria-live="polite"></p>
-        <div class="rowbtn"><button class="btn dark" id="next" type="button">New problem</button><button class="btn" id="show" type="button" hidden>Show me the steps</button></div>
+        <div class="why" id="why" hidden></div>
+        <div class="rowbtn"><button class="btn dark" id="next" type="button">New problem</button><button class="btn" id="show" type="button" hidden>See it on the number line</button></div>
       </div>
     </div>
   </div>
@@ -275,11 +302,11 @@ function readHTML(t){
   return `<p class="is">The time is <span class="r">${h}</span>:<span class="b">${pad(m)}</span> ${per(t)}</p><p>${a}</p><p>${b}</p>${tip}<p class="say">You can also say "${say}."</p>`;
 }
 
-function solve(){
-  const md=S.mode;let s,e,n,next=false;
-  if(md=='end'){s=S.t;n=S.n;e=s+n}
-  else if(md=='start'){e=S.t;n=S.n;s=e-n}
-  else{s=S.t;e=S.e;if(e<s){e+=1440;next=true}n=e-s}
+function solve(Q=S){
+  const md=Q.mode;let s,e,n,next=false;
+  if(md=='end'){s=Q.t;n=Q.n;e=s+n}
+  else if(md=='start'){e=Q.t;n=Q.n;s=e-n}
+  else{s=Q.t;e=Q.e;if(e<s){e+=1440;next=true}n=e-s}
   const ap=per(s)!=per(e)||Math.floor(s/1440)!=Math.floor(e/1440);
   const T=t=>`<span class="tc">${fmt(t,ap)}</span>`;
   const H=Math.floor(n/60),M=n%60,J=[],st=[],alt=[],warn=[];
@@ -440,39 +467,84 @@ $('go').addEventListener('click',()=>{
 });
 
 const CX=[['Carmen starts cooking tamales at the time on the clock.','They cook for','When are they ready?'],['Leo starts a movie at the time on the clock.','It lasts','What time does it end?'],['A soccer game starts at the time on the clock.','It lasts','What time does it end?'],['Maya puts bread in the oven at the time on the clock.','It bakes for','When is it done?'],['A bus trip starts at the time on the clock.','It takes','What time does the bus get there?']];
-let PQ=null;const score=[0,0];
+const ph=$('ph'),pm2=$('pm2'),fb=$('fb');
+let PQ=null,wait=0,party=0;const score=[0,0];
+const tell=(t,c)=>{fb.textContent=t;fb.className='fb'+(c?' '+c:'')};
 function newQ(){
   const h=1+rnd(8),m=[10,20,25,30,35,40,45,50,55][rnd(9)];
   let n;do{n=35+5*rnd(29)}while(n%60==0);
-  const s=h*60+m,e=s+n,c=CX[rnd(CX.length)],opts=[[e,'ok']];
-  const add=(t,why)=>{if(t>0&&!opts.some(o=>mod(o[0],720)==mod(t,720)))opts.push([t,why])};
-  const wh=Math.floor(n/100),wm=n%100;if(wh&&wm<60)add(s+wh*60+wm,'100');
-  add(e+60,'late');add(e-60,'early');add(e-10,'ten');add(e+10,'ten');
-  const ch=opts.slice(0,4);for(let i=ch.length-1;i>0;i--){const j=rnd(i+1);[ch[i],ch[j]]=[ch[j],ch[i]]}
-  PQ={s,e,n,h,m,wh,wm,ch,done:false};
+  const s=h*60+m,c=CX[rnd(CX.length)];
+  clearTimeout(wait);stopParty();
+  PQ={s,e:s+n,n,h,m,done:false};
   setP(s);
   $('q').textContent=`${c[0]} ${c[1]} ${n} minutes. ${c[2]}`;
-  $('ch').innerHTML=ch.map((o,i)=>`<button type="button" data-i="${i}"><b>${'ABCD'[i]}</b>${fmt(o[0])}</button>`).join('');
-  $('fb').textContent='';$('fb').className='fb';$('show').hidden=true;
+  for(const i of [ph,pm2]){i.value='';i.readOnly=false}
+  $('type').className='type';$('check').hidden=false;
+  $('res').innerHTML='';$('why').innerHTML='';$('why').hidden=true;$('show').hidden=true;tell('');
 }
-$('ch').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b||!PQ||PQ.done)return;
-  PQ.done=true;const [t,why]=PQ.ch[+b.dataset.i],{s,e:en,n,h,m,wh,wm}=PQ;
-  score[1]++;if(why=='ok')score[0]++;
-  $('ch').querySelectorAll('button').forEach((x,i)=>{x.disabled=true;if(PQ.ch[i][1]=='ok')x.classList.add('right')});
-  if(why!='ok')b.classList.add('wrong');
-  const A=`The answer is ${fmt(en)}.`;
-  const msg={ok:`Yes! The clock shows ${fmt(s)}. ${n} min is ${dur(n)}. ${fmt(s)} + ${dur(n)} = ${fmt(en)}.`,
-    '100':`Not quite. That answer treats ${n} minutes like ${wh} hr ${wm} min. An hour has 60 minutes, not 100. ${A}`,
-    late:m>=40?`Not quite. That is one hour too late. The red hand is close to the ${h%12+1}, but it has not passed it. The clock shows ${fmt(s)}. ${A}`:`Not quite. That is one hour too late. ${n} minutes is ${dur(n)}. ${A}`,
-    early:`Not quite. That is one hour too early. When the minutes pass 60, the hour goes up by 1. ${A}`,
-    ten:`Close. The minutes are off by 10. Count the jumps again. ${A}`}[why];
-  $('fb').textContent=msg;$('fb').className='fb '+(why=='ok'?'ok':'no');
+
+function stopParty(){if(party)cancelAnimationFrame(party);party=0;const c=$('party');if(c)c.remove()}
+function celebrate(){
+  $('res').innerHTML='<div class="hooray">'+[...'Hooray!'].map((c,i)=>`<span style="animation-delay:${i*.06}s,${.7+i*.06}s">${c}</span>`).join('')+'</div>';
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  stopParty();
+  const cv=document.createElement('canvas');cv.id='party';cv.setAttribute('aria-hidden','true');document.body.append(cv);
+  const W=innerWidth,H=innerHeight,r=Math.min(2,devicePixelRatio||1),g=cv.getContext('2d');cv.width=W*r;cv.height=H*r;g.scale(r,r);
+  const col=['#d62839','#1d5bd0','#ffd23f','#15803d','#ff8a3d'],v=Math.sqrt(H*1500),bits=[];
+  for(let i=0;i<160;i++){const L=i%2,a=(50+Math.random()*35)*Math.PI/180,k=v*(.55+Math.random()*.5);
+    bits.push({x:L?0:W,y:H*.95,vx:(L?1:-1)*Math.cos(a)*k*Math.min(1.2,W/900+.35),vy:-Math.sin(a)*k,w:7+Math.random()*7,h:10+Math.random()*8,t:Math.random()*6,s:(Math.random()-.5)*14,c:col[i%5],o:i%4==0})}
+  const D=3400;let t0=0,pr=0;
+  const step=now=>{if(!t0)t0=pr=now;const dt=Math.min(.04,(now-pr)/1000),q=now-t0;pr=now;
+    g.clearRect(0,0,W,H);g.globalAlpha=Math.max(0,Math.min(1,(D-q)/600));
+    for(const b of bits){b.vx*=1-.7*dt;b.vy=Math.min(b.vy+1000*dt,330);b.x+=b.vx*dt;b.y+=b.vy*dt;b.t+=b.s*dt;
+      g.save();g.translate(b.x,b.y);g.rotate(b.t);g.scale(1,Math.cos(b.t*1.7));g.fillStyle=b.c;
+      if(b.o){g.beginPath();g.arc(0,0,b.w/2,0,7);g.fill()}else g.fillRect(-b.w/2,-b.h/2,b.w,b.h);g.restore()}
+    if(q<D)party=requestAnimationFrame(step);else stopParty()};
+  party=requestAnimationFrame(step);
+}
+
+function explain(){
+  const {s,e,n,h,m}=PQ,nx=h%12+1;
+  const st=[['Read the clock',`The <span class="r">short red hand</span> passed the ${h} but has not reached the ${nx}. So the hour is <span class="r">${h}</span>. The <span class="b">long blue hand</span> points at the ${m/5}. ${m/5} × 5 = <span class="b">${m} minutes</span>. The clock shows <span class="tc">${fmt(s)}</span>.`],...solve({mode:'end',t:s,n}).st];
+  $('why').innerHTML='<ol class="steps">'+st.map(([a,b])=>`<li><div><h3>${a}</h3><p>${b}</p></div></li>`).join('')+`</ol><p class="answer">The answer is <span>${fmt(e)}</span></p>`;
+  $('why').hidden=false;
+}
+
+function check(){
+  clearTimeout(wait);if(!PQ||PQ.done)return;
+  const a=parseInt(ph.value,10),b=parseInt(pm2.value,10);
+  if(isNaN(a)){tell('Type the hour.');ph.focus();return}
+  if(isNaN(b)){tell('Type the minutes.');pm2.focus();return}
+  if(a<1||a>12){tell('The hour goes from 1 to 12. Try the hour again.');ph.focus();return}
+  const {s,e,n}=PQ,ok=a==hr12(e)&&b==e%60;
+  PQ.done=true;score[1]++;if(ok)score[0]++;
+  pm2.value=pad(b);
+  for(const i of [ph,pm2]){i.readOnly=true;i.blur()}
+  $('type').classList.add(ok?'right':'wrong');$('check').hidden=true;$('show').hidden=false;
+  if(ok){celebrate();tell(`That is right! ${fmt(s)} + ${dur(n)} = ${fmt(e)}.`,'ok')}
+  else{$('res').innerHTML='<svg class="xmark" viewBox="0 0 100 100"><path pathLength="100" d="M18 18L82 82"/><path pathLength="100" d="M82 18L18 82"/></svg>';tell('Not quite. Here is how to do it.','no');explain()}
   $('score').textContent=`${score[0]} right out of ${score[1]}`;
-  $('show').hidden=false;
-});
-$('next').addEventListener('click',newQ);
-$('show').addEventListener('click',()=>{if(!PQ)return;S.mode='end';S.t=PQ.s+720;S.n=PQ.n;render();save();$('jumps').scrollIntoView({behavior:'smooth'})});
+  if(!ok&&$('why').getBoundingClientRect().bottom>innerHeight)$('type').scrollIntoView({block:'start',behavior:'smooth'});else fb.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+/* Checks by itself once both boxes are full. The short wait lets a student fix a typo.
+   It is longer after a lone 1 in the hour box, because 10, 11 or 12 may be coming. */
+function typed(el){
+  clearTimeout(wait);if(!PQ||PQ.done)return;
+  if(el===ph&&el.value.includes(':')){const p=el.value.split(':');el.value=p[0];if(p[1])pm2.value=p[1].replace(/\D/g,'').slice(0,2);pm2.focus()}
+  const d=el.value.replace(/\D/g,''),k=el===ph&&d[0]>'1'?1:2,more=el===ph?d.slice(k):'';
+  el.value=d.slice(0,k);tell('');
+  /* Fast typing can put minute digits in the hour box, so move them over. */
+  if(el===ph&&(more||!pm2.value&&d.length>=k)){if(pm2.value.length<2)pm2.value=(pm2.value+more).slice(0,2);pm2.focus();if(more)pm2.setSelectionRange(2,2)}
+  if(ph.value&&pm2.value.length==2)wait=setTimeout(check,el===ph&&ph.value=='1'?2500:1000);
+}
+for(const i of [ph,pm2]){
+  i.addEventListener('input',()=>typed(i));
+  i.addEventListener('focus',()=>{if(i.readOnly)return;clearTimeout(wait);i.select()});
+  i.addEventListener('keydown',e=>{if(e.key!='Enter'||e.repeat)return;if(i===ph&&ph.value&&!pm2.value)pm2.focus();else check()});
+}
+$('check').addEventListener('click',check);
+$('next').addEventListener('click',()=>{newQ();$('q').closest('.pgrid').scrollIntoView({block:'nearest',behavior:'smooth'});if(matchMedia('(pointer:fine)').matches)ph.focus({preventScroll:true})});
+$('show').addEventListener('click',()=>{if(!PQ)return;S.mode='end';S.t=PQ.s+720;S.n=PQ.n;render();save();document.querySelector('.fig').scrollIntoView({behavior:'smooth',block:'center'})});
 
 render();newQ();
 }
