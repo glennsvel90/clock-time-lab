@@ -2,6 +2,8 @@
 
 An interactive clock that helps young students read time and work out how much time passes.
 
+**[Open the live app](https://glennsvel90.github.io/clock-time-lab/)**
+
 ![Clock Time Lab showing 2:55 PM on a large clock with red and blue hands](images/preview.png)
 
 ## What it does
@@ -22,7 +24,7 @@ It works on phones and laptops, supports light and dark mode, and the clock hand
 
 ## Run it
 
-Download the repository and open `index.html` in a web browser. There is nothing to install or build.
+Use the [live app](https://glennsvel90.github.io/clock-time-lab/), or download the repository and open `index.html` in a web browser. There is nothing to install or build.
 
 The fonts load from Google Fonts. Without an internet connection, the app still works with your system's fonts.
 
